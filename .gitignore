@@ -1,0 +1,16 @@
+# Node
+node_modules/
+
+
+
+# Environment
+.env
+
+# Build
+dist/
+build/
+
+# VS Code
+.vscode/
+
+.json/

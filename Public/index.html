@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RailSwift — Book Trains & Check Live Status</title>
+  <meta name="description"
+    content="Search trains, check live running status, and PNR in one fast, accessible railway portal." />
+  <link rel="icon" href="favicon.ico" />
+  <style>
+    :root {
+      --bg: #0B1A2A;
+      --surface: #0F2236;
+      --card: #11283F;
+      --primary: #1B4B8B;
+      --primary-600: #173E73;
+      --accent: #16A34A;
+      --warning: #F59E0B;
+      --danger: #DC2626;
+      --text: #E6EEF6;
+      --muted: #B7C3CF;
+      --border: #214667;
+      --shadow: 0 6px 20px rgba(0, 0, 0, .25);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --max: 1100px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(120deg, #08121D, #0D2237);
+    }
+
+    a {
+      color: #93C5FD;
+      text-decoration: none
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    .container {
+      max-width: var(--max);
+      margin: auto;
+      padding: 0 20px
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      backdrop-filter: saturate(180%) blur(10px);
+      background: rgba(10, 22, 36, .72);
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      z-index: 100
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #1B4B8B, #2563EB);
+      display: inline-block
+    }
+
+    .nav a {
+      color: var(--text);
+      opacity: .85;
+      margin: 0 10px
+    }
+
+    .cta {
+      background: #2563EB;
+      border: 1px solid #1E3A8A;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600
+    }
+
+    .cta:hover {
+      filter: brightness(1.05)
+    }
+
+    .hero {
+      padding: 48px 0 20px
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 28px
+    }
+
+    @media (max-width:900px) {
+      .split {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .h1 {
+      font-size: clamp(28px, 3.4vw, 44px);
+      line-height: 1.1;
+      margin: 8px 0 10px
+    }
+
+    .sub {
+      color: var(--muted);
+      max-width: 60ch
+    }
+
+    .trust {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      color: #D7E3EE;
+      opacity: .9
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--card), #0E2135);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow)
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px
+    }
+
+    .tab {
+      background: #0B1E33;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .tab[aria-selected="true"] {
+      background: #1B4B8B;
+      border-color: #1F5BA4
+    }
+
+    .fieldset {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      margin: 10px 0
+    }
+
+    .fieldset.three {
+      grid-template-columns: 1fr 1fr 1fr
+    }
+
+    @media (max-width:700px) {
+
+      .fieldset,
+      .fieldset.three {
+        grid-template-columns: 1fr
+      }
+    }
+
+    label {
+      font-size: 13px;
+      color: #C9D6E2
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 10px;
+      border: 1px solid #1D4264;
+      background: #0A1D31;
+      color: var(--text)
+    }
+
+    input:focus,
+    select:focus {
+      outline: 3px solid #2C6BD1;
+      border-color: #3573D9
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      background: #22C55E;
+      color: #04210F;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn:hover {
+      filter: brightness(1.05)
+    }
+
+    .btn-secondary {
+      background: #2563EB;
+      color: white;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .alerts {
+      margin: 28px 0
+    }
+
+    .alert {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #0B1E33;
+      border: 1px solid #1D4264;
+      padding: 10px 12px;
+      border-radius: 10px
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .ok {
+      background: #0E3B22;
+      color: #6EE7B7
+    }
+
+    .warn {
+      background: #3A2A0B;
+      color: #FCD34D
+    }
+
+    .bad {
+      background: #3A0B0B;
+      color: #FCA5A5
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px
+    }
+
+    @media (max-width:900px) {
+      .features {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: #0B1E33;
+      border: 1px solid #1D4264;
+      border-radius: var(--radius-sm);
+      padding: 16px
+    }
+
+    .routes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px
+    }
+
+    @media (max-width:900px) {
+      .routes {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    .route {
+      background: #0B1E33;
+      border: 1px solid #1D4264;
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .route:hover {
+      background: #0F2A44;
+      border-color: #2C6BD1;
+    }
+
+    details {
+      background: #0B1E33;
+      border: 1px solid #1D4264;
+      border-radius: 12px;
+      padding: 12px
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, .06);
+      margin-top: 28px
+    }
+
+    .foot {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr .8fr .8fr;
+      gap: 20px;
+      padding: 22px 0
+    }
+
+    @media (max-width:900px) {
+      .foot {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    .small {
+      font-size: 13px;
+      color: #AFC0D1
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (max-width:600px) {
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-btn {
+      background: #0B1E33;
+      border: 1px solid #1D4264;
+      color: var(--text);
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+    }
+
+    .quick-btn:hover {
+      background: #1B4B8B;
+      border-color: #2C6BD1;
+      transform: translateY(-2px);
+    }
+
+    .station-suggestions {
+      position: absolute;
+      background: #0B1E33;
+      border: 1px solid #1D4264;
+      border-radius: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .suggestion-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #1D4264;
+    }
+
+    .suggestion-item:hover {
+      background: #1B4B8B;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="brand"><span class="logo" aria-hidden="true"></span> RailSwift</div>
+      <nav>
+        <a href="#search">Search Trains</a>
+        <a href="#quick-actions">Quick Actions</a>
+        <a href="#faq">Help</a>
+        <a class="cta" href="#search">Book Tickets</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="split">
+        <div>
+          <div class="h1">Plan. Book. Go. Everything rail, in one place.</div>
+          <p class="sub">Search trains, check live running status, and get real-time service alerts. Fast, reliable, and
+            built for travelers.</p>
+          <div class="trust">⭐ 4.8/5 by 25k+ travelers • 🔒 Secure payments • 🕑 Live updates</div>
+        </div>
+        <div id="search" class="panel" aria-labelledby="search-heading">
+          <h2 id="search-heading" style="margin:0; font-size:18px;">Find your train</h2>
+
+          <div class="tabs" role="tablist" aria-label="Search modes">
+            <button class="tab" role="tab" aria-selected="true" aria-controls="tab-trains"
+              id="tab-trains-btn">Search Trains</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-live" id="tab-live-btn">Live Train Status</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-pnr" id="tab-pnr-btn">Check PNR</button>
+          </div>
+
+          <div id="tab-trains" role="tabpanel" aria-labelledby="tab-trains-btn">
+            <div class="fieldset three">
+              <div style="position: relative;">
+                <label for="from">From Station</label>
+                <input id="from" name="from" placeholder="e.g., NDLS" autocomplete="off" required />
+                <div id="from-suggestions" class="station-suggestions" style="display: none;"></div>
+              </div>
+              <div style="position: relative;">
+                <label for="to">To Station</label>
+                <input id="to" name="to" placeholder="e.g., MUM" autocomplete="off" required />
+                <div id="to-suggestions" class="station-suggestions" style="display: none;"></div>
+              </div>
+              <div>
+                <label for="date">Journey Date</label>
+                <input id="date" name="date" type="date" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="searchTrains">Search Trains</button>
+              <div class="note">Press Enter to search • Swap stations with Ctrl+S</div>
+            </div>
+          </div>
+
+          <div id="tab-live" role="tabpanel" aria-labelledby="tab-live-btn" hidden>
+            <div class="fieldset">
+              <div>
+                <label for="trainNo">Train number or name</label>
+                <input id="trainNo" placeholder="e.g., 12951 or Rajdhani" required />
+              </div>
+              <div>
+                <label for="liveDate">Date</label>
+                <input id="liveDate" type="date" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="checkLive">Check Live Status</button>
+              <div class="note">Real-time updates with last refresh timestamp</div>
+            </div>
+          </div>
+
+          <div id="tab-pnr" role="tabpanel" aria-labelledby="tab-pnr-btn" hidden>
+            <div class="fieldset">
+              <div>
+                <label for="pnr">PNR number</label>
+                <input id="pnr" inputmode="numeric" minlength="10" maxlength="10" placeholder="10-digit PNR" required />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="checkPNR">Check PNR Status</button>
+              <div class="note">We don't store PNR data. Your privacy is protected.</div>
+            </div>
+          </div>
+
+          <div aria-live="polite" id="feedback" class="note" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions Section -->
+    <section id="quick-actions" style="margin: 30px 0;">
+      <h3 style="margin-bottom: 15px;">Quick Actions</h3>
+      <div class="quick-actions">
+        <div class="quick-btn" onclick="switchToTab('tab-trains-btn')">
+          🔍 Search Trains
+        </div>
+        <div class="quick-btn" onclick="switchToTab('tab-live-btn')">
+          🚄 Live Status
+        </div>
+        <div class="quick-btn" onclick="switchToTab('tab-pnr-btn')">
+          📋 Check PNR
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="panel" aria-live="polite" style="display:none; margin-top: 20px;"></section>
+
+    <section id="alerts" class="alerts">
+      <div class="alert">
+        <span class="badge ok">System Online</span>
+        <div>All services are running normally. Network status: <strong>Stable</strong></div>
+      </div>
+      <div class="alert" style="margin-top:8px;">
+        <span class="badge ok">Quick Tip</span>
+        <div>Use station codes for faster search (e.g., NDLS for New Delhi, MUM for Mumbai)</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="features">
+        <div class="card">
+          <h3>🚄 Fast Search</h3>
+          <p>Find the best trains by time and route. Smart station suggestions for quick entry.</p>
+        </div>
+        <div class="card">
+          <h3>🛰️ Live Tracking</h3>
+          <p>Real-time running status with current location, delays, and expected arrival times.</p>
+        </div>
+        <div class="card">
+          <h3>📋 PNR Status</h3>
+          <p>Instant PNR checking with coach and seat details. No registration required.</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:22px">
+      <h3>Popular Routes</h3>
+      <div class="routes">
+        <div class="route" onclick="setPopularRoute('NDLS', 'MUM')"><span>Delhi → Mumbai</span> <span>➡️</span></div>
+        <div class="route" onclick="setPopularRoute('MUM', 'PUNE')"><span>Mumbai → Pune</span> <span>➡️</span></div>
+        <div class="route" onclick="setPopularRoute('MAS', 'SBC')"><span>Chennai → Bengaluru</span> <span>➡️</span></div>
+        <div class="route" onclick="setPopularRoute('KOAA', 'NDLS')"><span>Kolkata → Delhi</span> <span>➡️</span></div>
+      </div>
+    </section>
+
+    <section id="faq" style="margin-top:22px">
+      <h3>Frequently Asked Questions</h3>
+      <div style="display:grid; gap:10px">
+        <details>
+          <summary>How accurate is the live running status?</summary>
+          <div>Our live status updates every 2-3 minutes from official sources. It's highly accurate for most major routes.</div>
+        </details>
+        <details>
+          <summary>Can I book tickets through RailSwift?</summary>
+          <div>Currently we provide search and status services. For booking, we redirect you to official railway portals.</div>
+        </details>
+        <details>
+          <summary>What station codes should I use?</summary>
+          <div>Use 3-4 letter station codes (e.g., NDLS for New Delhi, MUM for Mumbai). We'll suggest codes as you type.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <div>
+        <div class="brand"><span class="logo" aria-hidden="true"></span> RailSwift</div>
+        <p class="small">Your reliable rail companion. Live updates, smart search, and seamless experience.</p>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <div><a href="#search">Train Search</a></div>
+        <div><a href="#quick-actions">Live Status</a></div>
+        <div><a href="#quick-actions">PNR Check</a></div>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <div><a href="#faq">Help Center</a></div>
+        <div><a href="#">Contact Us</a></div>
+        <div><a href="#">Service Status</a></div>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <div><a href="#">Terms</a></div>
+        <div><a href="#">Privacy</a></div>
+        <div><a href="#">Cookies</a></div>
+      </div>
+    </div>
+    <div class="container small" style="padding:10px 0; border-top:1px solid rgba(255,255,255,.06)">© <span
+        id="y"></span> RailSwift - Railway Information Service</div>
+  </footer>
+
+  <script>
+    const API_BASE = '/api';
+    const resultsEl = document.getElementById('results');
+    let stationsData = [];
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      loadStationsData();
+      setMinDate();
+    });
+
+    function setMinDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').min = today;
+      document.getElementById('liveDate').min = today;
+    }
+
+    async function loadStationsData() {
+      try {
+        const response = await fetch(`${API_BASE}/stations`);
+        stationsData = await response.json();
+      } catch (error) {
+        console.error('Failed to load stations:', error);
+      }
+    }
+
+    function showResults(html) {
+      resultsEl.style.display = 'block';
+      resultsEl.innerHTML = html;
+      resultsEl.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearResults() {
+      resultsEl.style.display = 'none';
+      resultsEl.innerHTML = '';
+    }
+
+    function switchToTab(tabId) {
+      document.getElementById(tabId).click();
+    }
+
+    function setPopularRoute(from, to) {
+      document.getElementById('from').value = from;
+      document.getElementById('to').value = to;
+      document.getElementById('tab-trains-btn').click();
+      feedback(`Route set: ${from} → ${to}. Select date and search.`);
+    }
+
+    // Station suggestions
+    document.getElementById('from').addEventListener('input', function(e) {
+      showStationSuggestions(e.target.value, 'from-suggestions');
+    });
+
+    document.getElementById('to').addEventListener('input', function(e) {
+      showStationSuggestions(e.target.value, 'to-suggestions');
+    });
+
+    function showStationSuggestions(query, containerId) {
+      const container = document.getElementById(containerId);
+      if (!query || query.length < 1) {
+        container.style.display = 'none';
+        return;
+      }
+
+      const filtered = stationsData.filter(station => 
+        station.code.toLowerCase().includes(query.toLowerCase()) || 
+        station.name.toLowerCase().includes(query.toLowerCase())
+      ).slice(0, 5);
+
+      if (filtered.length === 0) {
+        container.style.display = 'none';
+        return;
+      }
+
+      container.innerHTML = filtered.map(station => 
+        `<div class="suggestion-item" onclick="selectStation('${station.code}', '${containerId.replace('-suggestions', '')}')">
+          <strong>${station.code}</strong> - ${station.name}
+        </div>`
+      ).join('');
+      container.style.display = 'block';
+    }
+
+    function selectStation(code, fieldId) {
+      document.getElementById(fieldId).value = code;
+      document.getElementById(fieldId + '-suggestions').style.display = 'none';
+    }
+
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.station-suggestions') && !e.target.matches('#from, #to')) {
+        document.getElementById('from-suggestions').style.display = 'none';
+        document.getElementById('to-suggestions').style.display = 'none';
+      }
+    });
+
+    function renderTrainResults(data) {
+      if (!data.results || data.results.length === 0) {
+        showResults('<div class="card"><strong>No trains found</strong><br>Try different stations or date.</div>');
+        return;
+      }
+      
+      const cards = data.results.map(r => `
+        <div class="card" style="margin-bottom:12px; border-left: 4px solid #22C55E;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap;">
+            <div>
+              <strong style="font-size: 1.1em;">${r.trainNumber} • ${r.trainName}</strong>
+              <div class="small" style="margin-top:4px;">${r.durationText}</div>
+            </div>
+            <button class="btn btn-secondary" style="flex: 0 1 auto; min-width: 120px;" 
+                    onclick="checkLiveStatus('${r.trainNumber}', '${r.date}')">
+              Live Status
+            </button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:12px; margin-top:12px; padding:12px; background: #0A1D31; border-radius: 8px;">
+            <div>
+              <div class="small">Departure</div>
+              <div><strong>${r.from.time}</strong></div>
+              <div>${r.from.code} - ${r.from.name}</div>
+              <div class="small">Day ${r.from.dayOffset > 0 ? '+' + r.from.dayOffset : ''}</div>
+            </div>
+            <div style="align-self:center">→</div>
+            <div style="text-align:right">
+              <div class="small">Arrival</div>
+              <div><strong>${r.to.time}</strong></div>
+              <div>${r.to.code} - ${r.to.name}</div>
+              <div class="small">Day ${r.to.dayOffset > 0 ? '+' + r.to.dayOffset : ''}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      showResults(`<h3 style="margin-top:0">Available Trains (${data.count})</h3>${cards}`);
+    }
+
+    function feedback(msg) {
+      const el = document.getElementById('feedback');
+      el.textContent = msg;
+      setTimeout(() => el.textContent = '', 5000);
+    }
+
+    // Search Trains
+    document.getElementById('searchTrains').addEventListener('click', async () => {
+      const f = document.getElementById('from').value.trim().toUpperCase();
+      const t = document.getElementById('to').value.trim().toUpperCase();
+      const d = document.getElementById('date').value;
+      
+      if (!f || !t || !d) {
+        feedback('Please fill From, To stations and Date.');
+        return;
+      }
+      
+      feedback(`Searching trains ${f} → ${t} on ${d}…`);
+      clearResults();
+      
+      try {
+        const res = await fetch(`${API_BASE}/search-trains?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}&date=${encodeURIComponent(d)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Search failed');
+        renderTrainResults(data);
+        feedback(`Found ${data.count} train(s).`);
+      } catch (e) {
+        feedback(e.message);
+        showResults(`<div class="card" style="border-left: 4px solid #DC2626;"><strong>Error</strong><br>${e.message}</div>`);
+      }
+    });
+
+    // Check Live Status
+    document.getElementById('checkLive').addEventListener('click', async () => {
+      const tr = document.getElementById('trainNo').value.trim();
+      const d = document.getElementById('liveDate').value;
+      
+      if (!tr || !d) {
+        feedback('Enter train number/name and date for live status.');
+        return;
+      }
+      
+      await checkLiveStatus(tr, d);
+    });
+
+    async function checkLiveStatus(train, date) {
+      feedback(`Fetching live status for ${train} on ${date}…`);
+      clearResults();
+      
+      try {
+        const res = await fetch(`${API_BASE}/live-status?train=${encodeURIComponent(train)}&date=${encodeURIComponent(date)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Live status not available');
+        
+        const statusColor = data.live.status === 'On Time' ? '#22C55E' : 
+                           data.live.status === 'Delayed' ? '#F59E0B' : '#DC2626';
+        
+        showResults(`
+          <div class="card" style="border-left: 4px solid ${statusColor};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap: wrap;">
+              <div>
+                <strong style="font-size: 1.2em;">${data.train.number} • ${data.train.name}</strong>
+                <div style="margin-top:8px;">
+                  <span class="badge" style="background: ${statusColor === '#22C55E' ? '#0E3B22' : statusColor === '#F59E0B' ? '#3A2A0B' : '#3A0B0B'}; 
+                                         color: ${statusColor === '#22C55E' ? '#6EE7B7' : statusColor === '#F59E0B' ? '#FCD34D' : '#FCA5A5'};">${data.live.status}</span>
+                  ${data.live.delay_minutes > 0 ? `<span style="margin-left:8px; color: #F59E0B;">Delayed by ${data.live.delay_minutes} min</span>` : ''}
+                </div>
+              </div>
+              <div class="small" style="text-align: right;">
+                Last update<br>${new Date(data.live.last_update).toLocaleString()}
+              </div>
+            </div>
+            <div style="margin-top:16px; display: grid; gap: 12px;">
+              ${data.live.last_station_code ? `
+                <div>
+                  <div class="small">Last Station Passed</div>
+                  <div><strong>${data.live.last_station_code}</strong> - ${data.live.last_station_name}</div>
+                </div>
+              ` : ''}
+              ${data.live.eta_next ? `
+                <div>
+                  <div class="small">ETA at Next Station</div>
+                  <div><strong>${data.live.eta_next}</strong></div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `);
+        feedback('Live status updated.');
+      } catch (e) {
+        feedback(e.message);
+        showResults(`<div class="card" style="border-left: 4px solid #DC2626;"><strong>Status Not Available</strong><br>${e.message}</div>`);
+      }
+    }
+
+    // Check PNR
+    document.getElementById('checkPNR').addEventListener('click', async () => {
+      const p = document.getElementById('pnr').value.trim();
+      if (p.length !== 10) {
+        feedback('PNR must be 10 digits.');
+        return;
+      }
+      await checkPNRStatus(p);
+    });
+
+    async function checkPNRStatus(pnr) {
+      feedback(`Checking PNR ${pnr}…`);
+      clearResults();
+      
+      try {
+        const res = await fetch(`${API_BASE}/pnr/${encodeURIComponent(pnr)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'PNR not found');
+        
+        const statusColor = data.status === 'Confirmed' ? '#22C55E' : 
+                           data.status === 'RAC' ? '#F59E0B' : '#DC2626';
+        
+        showResults(`
+          <div class="card" style="border-left: 4px solid ${statusColor};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap: wrap;">
+              <div>
+                <strong style="font-size: 1.2em;">PNR: ${data.pnr}</strong>
+                <div style="margin-top:8px;">
+                  <span class="badge" style="background: ${statusColor === '#22C55E' ? '#0E3B22' : statusColor === '#F59E0B' ? '#3A2A0B' : '#3A0B0B'}; 
+                                         color: ${statusColor === '#22C55E' ? '#6EE7B7' : statusColor === '#F59E0B' ? '#FCD34D' : '#FCA5A5'};">${data.status}</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px; display: grid; gap: 12px;">
+              <div>
+                <div class="small">Train</div>
+                <div><strong>${data.number} - ${data.name}</strong></div>
+              </div>
+              <div>
+                <div class="small">Journey</div>
+                <div>${data.from_code} → ${data.to_code} on ${data.journey_date}</div>
+              </div>
+              ${data.coach ? `
+                <div>
+                  <div class="small">Coach & Seat</div>
+                  <div>${data.coach} • ${data.seat}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `);
+        feedback('PNR details loaded.');
+      } catch (e) {
+        feedback(e.message);
+        showResults(`<div class="card" style="border-left: 4px solid #DC2626;"><strong>PNR Not Found</strong><br>${e.message}</div>`);
+      }
+    }
+
+    // Tab functionality
+    const tabs = [
+      { btn: 'tab-trains-btn', panel: 'tab-trains' },
+      { btn: 'tab-live-btn', panel: 'tab-live' },
+      { btn: 'tab-pnr-btn', panel: 'tab-pnr' }
+    ];
+    
+    tabs.forEach(({ btn, panel }) => {
+      const b = document.getElementById(btn), p = document.getElementById(panel);
+      b.addEventListener('click', () => {
+        tabs.forEach(({ btn: bb, panel: pp }) => {
+          document.getElementById(bb).setAttribute('aria-selected', 'false');
+          document.getElementById(pp).hidden = true;
+        });
+        b.setAttribute('aria-selected', 'true');
+        p.hidden = false;
+        p.querySelector('input')?.focus();
+        clearResults();
+      });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        const from = document.getElementById('from');
+        const to = document.getElementById('to');
+        [from.value, to.value] = [to.value, from.value];
+        feedback('Swapped From/To stations');
+      }
+      
+      if (e.key === 'Enter') {
+        const activeTab = document.querySelector('.tab[aria-selected="true"]').id;
+        if (activeTab === 'tab-trains-btn') document.getElementById('searchTrains').click();
+        else if (activeTab === 'tab-live-btn') document.getElementById('checkLive').click();
+        else if (activeTab === 'tab-pnr-btn') document.getElementById('checkPNR').click();
+      }
+    });
+
+    // Set current year
+    document.getElementById('y').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
